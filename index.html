@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 8: Working with Tables (DDL) Interactive Lab</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #1e293b;
+      --sub-bg: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #00758f;
+      --sky: #38bdf8;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 32px 16px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p { color: var(--text-muted); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--card-bg); }
+    .tab-btn.active { color: #fff; background: var(--primary); }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .panel.active { display: block; }
+
+    h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    input, select {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"] { font-family: monospace; min-width: 180px; }
+
+    .btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-accent { background: var(--accent); }
+    .btn-warn { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--sky); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card h3 { color: var(--sky); font-size: 1.02rem; margin-bottom: 10px; }
+
+    .terminal {
+      background: #030712;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      min-height: 210px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { color: var(--sky); }
+    code {
+      background: #030712;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.85em;
+      color: #fde68a;
+    }
+
+    pre.sql-out {
+      background: #030712;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Day 8: Working with Tables (DDL) Lab</h1>
+      <p>Interactive MySQL 8.x DDL Sandbox, Online DDL Algorithm Analyzer &amp; DELETE vs TRUNCATE vs DROP Explorer</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(event, 'sandbox')">Live DDL Table Sandbox</button>
+      <button class="tab-btn" onclick="switchTab(event, 'compare')">DELETE vs TRUNCATE vs DROP &amp; Online DDL</button>
+      <button class="tab-btn" onclick="switchTab(event, 'builder')">DDL Query Builder</button>
+    </div>
+
+    <!-- TAB 1: LIVE DDL SANDBOX -->
+    <section id="sandbox" class="panel active">
+      <h2>Interactive MySQL Table DDL Simulator</h2>
+      <p class="subtitle">Run real DDL commands against the simulated <code>products</code> table and watch schema columns, <code>AUTO_INCREMENT</code>, and implicit commits update live.</p>
+
+      <div class="chip-row">
+        <span class="chip" onclick="execPreset('INSERT INTO products (name) VALUES (\'Keyboard\');')">INSERT ROW</span>
+        <span class="chip" onclick="execPreset('ALTER TABLE products ADD COLUMN stock INT UNSIGNED NOT NULL DEFAULT 0;')">ALTER ADD COLUMN (INSTANT)</span>
+        <span class="chip" onclick="execPreset('ALTER TABLE products RENAME COLUMN name TO product_name;')">RENAME COLUMN</span>
+        <span class="chip" onclick="execPreset('ALTER TABLE products DROP COLUMN stock;')">DROP COLUMN</span>
+        <span class="chip" onclick="execPreset('DELETE FROM products;')">DELETE FROM (Keeps AI)</span>
+        <span class="chip" onclick="execPreset('TRUNCATE TABLE products;')">TRUNCATE TABLE (Resets AI)</span>
+        <span class="chip" onclick="execPreset('DESCRIBE products;')">DESCRIBE products;</span>
+        <span class="chip" onclick="resetSandbox()" style="color:#f59e0b;">Reset Lab</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Command Log</h3>
+          <div id="ddlTerminal" class="terminal"></div>
+        </div>
+        <div class="card">
+          <h3>Live Schema State (<code>products</code>)</h3>
+          <div id="schemaMeta" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;"></div>
+          <table>
+            <thead>
+              <tr><th>Column</th><th>Type</th><th>Null</th><th>Extra</th></tr>
+            </thead>
+            <tbody id="schemaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARE + ONLINE DDL -->
+    <section id="compare" class="panel">
+      <h2>DELETE vs TRUNCATE vs DROP &amp; Online DDL Advisor</h2>
+      <p class="subtitle">Understand operational differences and check whether an <code>ALTER TABLE</code> operation runs <code>INSTANT</code>, <code>INPLACE</code>, or <code>COPY</code> in MySQL 8.0.</p>
+
+      <div style="overflow-x:auto; margin-bottom:24px;">
+        <table>
+          <thead>
+            <tr><th>Feature</th><th><code>DELETE FROM tbl</code></th><th><code>TRUNCATE TABLE tbl</code></th><th><code>DROP TABLE tbl</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Category</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+            <tr><td><code>WHERE</code> Clause</td><td>Supported</td><td>Not Supported</td><td>Not Supported</td></tr>
+            <tr><td><code>ROLLBACK</code></td><td>Yes (inside transaction)</td><td>No (implicit commit)</td><td>No (implicit commit)</td></tr>
+            <tr><td><code>AUTO_INCREMENT</code></td><td>Preserved</td><td>Reset to <code>1</code></td><td>Table deleted</td></tr>
+            <tr><td>Triggers Fired</td><td>Yes (<code>ON DELETE</code>)</td><td>No</td><td>No</td></tr>
+            <tr><td>Complexity</td><td>O(N) row-by-row</td><td>O(1) tablespace drop/recreate</td><td>O(1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>MySQL 8.0 Online DDL Algorithm Estimator</h3>
+        <div class="controls-row">
+          <select id="alterOpSelect" onchange="estimateOnlineDDL()" style="flex:1; min-width:260px;">
+            <option value="add_end">ADD COLUMN at end of table (MySQL 8.0.12+)</option>
+            <option value="rename_col">RENAME COLUMN old_col TO new_col</option>
+            <option value="add_index">ADD INDEX idx_name (col)</option>
+            <option value="widen_varchar_same">Widen VARCHAR(50) -> VARCHAR(60) (utf8mb4, <=255 bytes)</option>
+            <option value="widen_varchar_cross">Widen VARCHAR(50) -> VARCHAR(100) (crosses 255-byte prefix boundary)</option>
+            <option value="change_type">Change Data Type (INT -> BIGINT)</option>
+            <option value="set_default">ALTER COLUMN col SET DEFAULT 'value'</option>
+          </select>
+        </div>
+        <div id="onlineDdlResult" class="terminal" style="min-height:110px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DDL BUILDER -->
+    <section id="builder" class="panel">
+      <h2>MySQL 8.x DDL Statement Generator</h2>
+      <p class="subtitle">Pick an operation template to generate clean, production-safe DDL with <code>InnoDB</code>, <code>utf8mb4</code>, and Online DDL clauses.</p>
+
+      <div class="controls-row">
+        <input type="text" id="bldTable" value="orders" placeholder="Table name" oninput="renderBuilder()" />
+        <input type="text" id="bldCol" value="tracking_code" placeholder="Column name" oninput="renderBuilder()" />
+        <select id="bldType" onchange="renderBuilder()">
+          <option value="VARCHAR(40) NOT NULL">VARCHAR(40) NOT NULL</option>
+          <option value="DECIMAL(10, 2) NOT NULL DEFAULT 0.00">DECIMAL(10, 2) NOT NULL DEFAULT 0.00</option>
+          <option value="BIGINT UNSIGNED NOT NULL">BIGINT UNSIGNED NOT NULL</option>
+          <option value="DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)">DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)</option>
+        </select>
+        <select id="bldOp" onchange="renderBuilder()">
+          <option value="create">CREATE TABLE</option>
+          <option value="add">ALTER ADD COLUMN (INSTANT)</option>
+          <option value="modify">ALTER MODIFY COLUMN</option>
+          <option value="like">CREATE TABLE ... LIKE</option>
+          <option value="swap">RENAME TABLE Atomic Swap</option>
+        </select>
+      </div>
+
+      <pre id="builderOutput" class="sql-out"></pre>
+    </section>
+  </div>
+
+  <script>
+    function switchTab(e, id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    // TAB 1 SANDBOX STATE
+    let sandboxState = null;
+
+    function resetSandbox() {
+      sandboxState = {
+        autoIncrement: 1,
+        rowCount: 0,
+        columns: [
+          { name: 'id', type: 'INT UNSIGNED', nullable: 'NO', extra: 'PRIMARY KEY, AUTO_INCREMENT' },
+          { name: 'name', type: 'VARCHAR(80)', nullable: 'NO', extra: '' }
+        ]
+      };
+      document.getElementById('ddlTerminal').textContent =
+        "Initialized fresh table `products` (InnoDB, utf8mb4).\nClick any DDL/DML preset above to observe state changes.\n";
+      renderSchema();
+    }
+
+    function logTerminal(cmd, result) {
+      const term = document.getElementById('ddlTerminal');
+      term.textContent += `\nmysql> ${cmd}\n${result}\n`;
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function renderSchema() {
+      document.getElementById('schemaMeta').textContent =
+        `Rows: ${sandboxState.rowCount} | Next AUTO_INCREMENT: ${sandboxState.autoIncrement}`;
+      document.getElementById('schemaBody').innerHTML = sandboxState.columns.map(c =>
+        `<tr><td><code>${c.name}</code></td><td>${c.type}</td><td>${c.nullable}</td><td>${c.extra}</td></tr>`
+      ).join('');
+    }
+
+    function execPreset(cmd) {
+      if (cmd.startsWith('INSERT INTO')) {
+        const assigned = sandboxState.autoIncrement++;
+        sandboxState.rowCount++;
+        logTerminal(cmd, `Query OK, 1 row affected (Assigned id=${assigned})`);
+      } else if (cmd.includes('ADD COLUMN stock')) {
+        if (sandboxState.columns.some(c => c.name === 'stock')) {
+          logTerminal(cmd, `ERROR 1060 (42S21): Duplicate column name 'stock'`);
+        } else {
+          sandboxState.columns.push({ name: 'stock', type: 'INT UNSIGNED', nullable: 'NO', extra: 'DEFAULT 0 [INSTANT]' });
+          logTerminal(cmd, `Query OK, 0 rows affected (ALGORITHM=INSTANT, implicit COMMIT executed)`);
+        }
+      } else if (cmd.includes('RENAME COLUMN')) {
+        const target = sandboxState.columns.find(c => c.name === 'name');
+        if (!target) {
+          logTerminal(cmd, `ERROR 1054 (42S22): Unknown column 'name'`);
+        } else {
+          target.name = 'product_name';
+          logTerminal(cmd, `Query OK, 0 rows affected (Metadata-only RENAME COLUMN)`);
+        }
+      } else if (cmd.includes('DROP COLUMN stock')) {
+        const idx = sandboxState.columns.findIndex(c => c.name === 'stock');
+        if (idx === -1) {
+          logTerminal(cmd, `ERROR 1091 (42000): Can't DROP 'stock'; check that column exists`);
+        } else {
+          sandboxState.columns.splice(idx, 1);
+          logTerminal(cmd, `Query OK, 0 rows affected (Column 'stock' dropped)`);
+        }
+      } else if (cmd.startsWith('DELETE FROM')) {
+        const n = sandboxState.rowCount;
+        sandboxState.rowCount = 0;
+        logTerminal(cmd, `Query OK, ${n} rows affected (DML: AUTO_INCREMENT stays at ${sandboxState.autoIncrement})`);
+      } else if (cmd.startsWith('TRUNCATE TABLE')) {
+        sandboxState.rowCount = 0;
+        sandboxState.autoIncrement = 1;
+        logTerminal(cmd, `Query OK, 0 rows affected (DDL: O(1) rebuild, AUTO_INCREMENT reset to 1)`);
+      } else if (cmd.startsWith('DESCRIBE')) {
+        const lines = sandboxState.columns.map(c => `${c.name.padEnd(14)} | ${c.type.padEnd(15)} | NULL:${c.nullable}`).join('\n');
+        logTerminal(cmd, lines);
+      }
+      renderSchema();
+    }
+
+    // TAB 2 ONLINE DDL ESTIMATOR
+    const ONLINE_DDL_INFO = {
+      add_end: {
+        algo: 'INSTANT',
+        lock: 'NONE (brief metadata lock only)',
+        detail: 'Updates InnoDB Data Dictionary only without touching existing rows. Safe on multi-million-row tables.'
+      },
+      rename_col: {
+        algo: 'INSTANT',
+        lock: 'NONE',
+        detail: 'Metadata-only column rename in MySQL 8.0+. Does not rebuild table data.'
+      },
+      add_index: {
+        algo: 'INPLACE',
+        lock: 'NONE (concurrent reads & writes allowed)',
+        detail: 'Builds secondary B+ Tree online while buffering concurrent DML writes in InnoDB.'
+      },
+      widen_varchar_same: {
+        algo: 'INPLACE',
+        lock: 'NONE',
+        detail: '50*4 = 200B and 60*4 = 240B both fit inside a 1-byte length prefix (<=255B). Fast INPLACE metadata change.'
+      },
+      widen_varchar_cross: {
+        algo: 'COPY',
+        lock: 'SHARED (blocks writes!)',
+        detail: '50*4 = 200B (1-byte prefix) -> 100*4 = 400B (2-byte prefix). Crossing 255 bytes forces full table COPY!'
+      },
+      change_type: {
+        algo: 'COPY',
+        lock: 'SHARED (blocks writes!)',
+        detail: 'Changing fundamental storage layout (4B INT -> 8B BIGINT) requires copying every row to a shadow table.'
+      },
+      set_default: {
+        algo: 'INSTANT',
+        lock: 'NONE',
+        detail: 'ALTER COLUMN ... SET DEFAULT only updates the table metadata in the Data Dictionary.'
+      }
+    };
+
+    function estimateOnlineDDL() {
+      const info = ONLINE_DDL_INFO[document.getElementById('alterOpSelect').value];
+      document.getElementById('onlineDdlResult').textContent =
+        `Algorithm : ${info.algo}\nLock Mode : ${info.lock}\nWhy       : ${info.detail}`;
+    }
+
+    // TAB 3 DDL BUILDER
+    function renderBuilder() {
+      const tbl = (document.getElementById('bldTable').value || 'orders').replace(/[^a-zA-Z0-9_]/g, '') || 'orders';
+      const col = (document.getElementById('bldCol').value || 'tracking_code').replace(/[^a-zA-Z0-9_]/g, '') || 'tracking_code';
+      const typ = document.getElementById('bldType').value;
+      const op = document.getElementById('bldOp').value;
+
+      let sql = '';
+      if (op === 'create') {
+        sql = `CREATE TABLE IF NOT EXISTS ${tbl} (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ${col} ${typ},
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_0900_ai_ci;`;
+      } else if (op === 'add') {
+        sql = `ALTER TABLE ${tbl}
+  ADD COLUMN ${col} ${typ},
+  ALGORITHM=INSTANT;`;
+      } else if (op === 'modify') {
+        sql = `-- Always re-specify NOT NULL & DEFAULT in MODIFY COLUMN!
+ALTER TABLE ${tbl}
+  MODIFY COLUMN ${col} ${typ};`;
+      } else if (op === 'like') {
+        sql = `CREATE TABLE ${tbl}_backup LIKE ${tbl};
+INSERT INTO ${tbl}_backup SELECT * FROM ${tbl};`;
+      } else if (op === 'swap') {
+        sql = `RENAME TABLE
+  ${tbl}         TO ${tbl}_old,
+  ${tbl}_staging TO ${tbl};`;
+      }
+      document.getElementById('builderOutput').textContent = sql;
+    }
+
+    resetSandbox();
+    estimateOnlineDDL();
+    renderBuilder();
+  </script>
+</body>
+</html>
